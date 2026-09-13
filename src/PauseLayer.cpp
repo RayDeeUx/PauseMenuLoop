@@ -42,10 +42,12 @@ $on_mod(Loaded) {
 
 class $modify(MyPlayLayer, PlayLayer) {
 	void findAudioFilesIn(std::vector<std::string>& menuLoops, const std::filesystem::path& folder) {
-		if (!std::filesystem::exists(folder)) return;
+		std::error_code ea, eb, ec;
+		if (!std::filesystem::exists(folder, ea) || !std::filesystem::is_directory(folder, eb)) return;
 		for (const auto& file : std::filesystem::directory_iterator(folder)) {
-			std::string tempPath = geode::utils::string::pathToString(file.path());
-			if (Utils::isSupportedExtension(geode::utils::string::pathToString(file.path().extension()))) menuLoops.push_back(tempPath);
+			const std::filesystem::path filePath = file.path();
+			if (!std::filesystem::is_regular_file(filePath, ec)) continue;
+			if (Utils::isSupportedExtension(geode::utils::string::pathToString(filePath.extension()))) menuLoops.push_back(geode::utils::string::pathToString(filePath));
 		}
 	}
 
@@ -64,11 +66,16 @@ class $modify(MyPlayLayer, PlayLayer) {
 			MyPlayLayer::findAudioFilesIn(menuLoops, mod->getSettingValue<std::filesystem::path>("folder"));
 			if (!menuLoops.empty()) manager->path = menuLoops[rand() % menuLoops.size()];
 			else manager->path = singlePauseMenuLoop;
-		} else manager->path = singlePauseMenuLoop;
-		if (!std::filesystem::exists(manager->path)) {
+		} else {
+			manager->path = singlePauseMenuLoop;
+		}
+
+		std::error_code ec;
+		if (!std::filesystem::exists(manager->path, ec)) {
 			log::error("{} DOES NOT EXIST", manager->path);
 			return true;
 		}
+
 		manager->system->createSound(manager->path.c_str(), FMOD_LOOP_NORMAL, nullptr, &manager->sound);
 		return true;
 	}

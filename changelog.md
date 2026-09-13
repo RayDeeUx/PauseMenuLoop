@@ -1,4 +1,6 @@
 # PauseMenuLoop Changelog
+## v1.4.5
+- Minor refactors.
 ## v1.4.4
 - Peer pressured into adding a new setting to hide the button in the pause menu.
 ## v1.4.2 and v1.4.3
