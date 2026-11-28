@@ -1,6 +1,7 @@
 #pragma once
 
 #include <regex>
+#include <asp/fs/std.hpp>
 
 // Manager.hpp structure by acaruso
 // reused with explicit permission and strong encouragement

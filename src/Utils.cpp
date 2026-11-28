@@ -1,8 +1,8 @@
 #include "Utils.hpp"
 
 namespace Utils {
-	bool isSupportedExtension(std::string extension) {
-		return !extension.empty() && (extension == ".mp3" || extension == ".ogg" || extension == ".oga" || extension == ".wav" || extension == ".flac");
+	bool isSupportedExtension(const std::string_view extension) {
+		return !extension.empty() && (extension == "mp3" || extension == "ogg" || extension == "oga" || extension == "wav" || extension == "flac");
 	}
 	void stopMusicRemoveLowPass(Manager* manager) {
 		manager->channel->removeDSP(manager->lowPassFilterDSP);

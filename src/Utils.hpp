@@ -5,6 +5,6 @@
 using namespace geode::prelude;
 
 namespace Utils {
-    bool isSupportedExtension(std::string extension);
+    bool isSupportedExtension(const std::string_view extension);
 	void stopMusicRemoveLowPass(Manager* manager = Manager::getSharedInstance());
 }

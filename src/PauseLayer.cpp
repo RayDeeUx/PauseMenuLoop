@@ -47,23 +47,23 @@ class $modify(MyPlayLayer, PlayLayer) {
 		for (const auto& file : std::filesystem::directory_iterator(folder)) {
 			const std::filesystem::path filePath = file.path();
 			if (!std::filesystem::is_regular_file(filePath, ec)) continue;
-			if (Utils::isSupportedExtension(geode::utils::string::pathToString(filePath.extension()))) menuLoops.push_back(geode::utils::string::pathToString(filePath));
+			if (Utils::isSupportedExtension(asp::fs::Path::fromStdPath(filePath).extension().value_or(""))) menuLoops.push_back(asp::fs::Path::fromStdPath(filePath).string()all);
 		}
 	}
 
-	bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-		if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+	bool init(GJGameLevel* level, bool dontCreateObjects) {
+		if (!PlayLayer::init(level, dontCreateObjects)) return false;
 		Utils::stopMusicRemoveLowPass(); // in case someone's got enough hubris to use mishpro's comment in levels mod to exit a playlayer to enter someone else's level or whatever idk
 		if ((Loader::get()->isModLoaded("joseii.ventilla") && Loader::get()->getLoadedMod("joseii.ventilla")->getSettingValue<bool>("play-in-pause-menu"))) return true;
 		Mod* mod = Mod::get();
 		Manager* manager = Manager::getSharedInstance();
-		const std::filesystem::path& audioFile = mod->getSettingValue<std::filesystem::path>("file");
-		auto singlePauseMenuLoop = geode::utils::string::pathToString(audioFile);
+		const std::filesystem::path& audioFile = mod->getSettingValue<asp::fs::Path>("file").toStdPath().unwrapOr(std::filesystem::path{});
+		auto singlePauseMenuLoop = audioFile.string();
 		if (mod->getSettingValue<bool>("random")) {
 			// original vector logic by adam729's random death sounds
 			std::vector<std::string> menuLoops;
-			MyPlayLayer::findAudioFilesIn(menuLoops, mod->getConfigDir());
-			MyPlayLayer::findAudioFilesIn(menuLoops, mod->getSettingValue<std::filesystem::path>("folder"));
+			MyPlayLayer::findAudioFilesIn(menuLoops, (mod->getConfigDir()).toStdPath().unwrapOr(std::filesystem::path{}));
+			MyPlayLayer::findAudioFilesIn(menuLoops, (mod->getSettingValue<asp::fs::Path>("folder")).toStdPath().unwrapOr(std::filesystem::path{}));
 			if (!menuLoops.empty()) manager->path = menuLoops[rand() % menuLoops.size()];
 			else manager->path = singlePauseMenuLoop;
 		} else {
@@ -138,7 +138,7 @@ class $modify(MyPauseLayer, PauseLayer) {
 			emptyBtn->setUserObject("alphalaneous.tooltips/tooltip", CCString::create("PauseMenuLoop Settings"));
 
 			auto settingsBtn = CCMenuItemSpriteExtra::create(emptyBtn, this, menu_selector(MyPauseLayer::onModSettings));
-			if (auto menu = getChildByID("left-button-menu")) {
+			if (auto menu = getChildByIDRecursive("left-button-menu")) {
 				menu->addChild(settingsBtn);
 				menu->updateLayout();
 			}
