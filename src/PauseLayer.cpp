@@ -47,7 +47,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 		for (const auto& file : std::filesystem::directory_iterator(folder)) {
 			const std::filesystem::path filePath = file.path();
 			if (!std::filesystem::is_regular_file(filePath, ec)) continue;
-			if (Utils::isSupportedExtension(asp::fs::Path::fromStdPath(filePath).extension().value_or(""))) menuLoops.push_back(asp::fs::Path::fromStdPath(filePath).string()all);
+			if (Utils::isSupportedExtension(asp::fs::Path::fromStdPath(filePath).extension().value_or(""))) menuLoops.push_back(asp::fs::Path::fromStdPath(filePath).string());
 		}
 	}
 
